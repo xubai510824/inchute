@@ -1,7 +1,7 @@
 clear;
-curveObj=f.run('fun/make3DCurve.m',[0.0,3.4,7.1,10.4,14.2,17.5,21.2,24.5,28.2,31.5,34.8,38.4,41.7,45.3,48.6,52.2,70.1],[22.6,20.3,17.9,15.9,13.8,12.1,10.4,9.0,7.5,6.3,5.3,4.2,3.4,2.7,2.1,1.6,0.0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],0.5,0.5);
+curveObj=f.run('fun/make3DCurve.m',[0.0,3.4,7.1,10.4,14.2,17.5,21.2,24.5,28.2,31.5,34.8,38.4,41.7,45.3,48.6,52.2,70.1],[22.6,20.3,17.9,15.9,13.8,12.1,10.4,9.0,7.5,6.3,5.3,4.2,3.4,2.7,2.1,1.6,0.0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],0.25,0.25);
 %fs.showObj(curveObj);
-height=25;ballR=0.5;
+height=25;ballR=0.25;
 curveObj3D=mfs.make3Dfrom2D(curveObj,height,ballR);
 
 %make a big box for the simulation
@@ -28,53 +28,70 @@ B.setUIoutput();
 d=B.d;
 d.mo.setGPU('off');%close GPU when modifing the model
 d.showB=3;
-d.delElement('botB');%remove top boundary
+d.delElement('botB');%remove top wall
 
-matBoxW=72;matBoxL=25;matBoxH=60;
-matBox=mfs.denseModel(0.8,@mfs.makeBox,matBoxW,matBoxL,matBoxH,1.2);%make a box struct
-matBoxId=d.addElement(1,matBox,'boundary');%add a slope boundary
-d.addGroup('matBox',matBoxId);%add a new group
-%matBoxId=d.GROUP.matBox;
-%matBoxZ=d.aZ(matBoxId); 
-% maxmatBoxZ=max(matBoxZ);
-% tol=1.0;
-% matBoxSurfaceId=matBoxId(matBoxZ>maxmatBoxZ-tol);
-% d.show('matBoxSurfaceId');
-% d.delElement(matBoxSurfaceId);
-% d.moveGroup('matBox',0,0,86)
-rotateX=max(d.aX(d.GROUP.matBox));
-rotateZ=max(d.aZ(d.GROUP.matBox));
-d.rotateGroup('matBox','XZ',-35,rotateX,0,rotateZ);%rotate the group along XZ plane
-d.moveGroup('matBox',138,0,246);
 
-slopeW=300;slopeL=25;slopeH=1.2;
-slope=mfs.denseModel(0.8,@mfs.makeBox,slopeW,slopeL,slopeH,1.2);%make a pile struct
-slopeId=d.addElement(1,slope,'boundary');%add a slope boundary
-d.addGroup('slope',slopeId);%add a new group
-d.moveGroup('slope',72,0,0);
-rotateX=72;rotateZ=0;
-d.rotateGroup('slope','XZ',-35,rotateX,0,rotateZ);%rotate the group along XZ plane
+%长斜槽
+slopeW=372.4;slopeL=25;slopeH=1.2;
+slope=mfs.denseModel(0.8,@mfs.makeBox,slopeW,slopeL,slopeH,1.2);
+slopeId=d.addElement(1,slope,'wall');
+d.addGroup('slope',slopeId);
+rotateX=72.4;rotateZ=0;
+d.rotateGroup('slope','XZ',-35,rotateX,0,rotateZ);
 d.moveGroup('slope',0,0,400);
 
-curveId=d.addElement(1,curveObj3D,'boundary');%用函数建结构体需要在生成BOX之前，否则将结构体导入到BOX中会出错，识别不了d.addElement.
-d.addGroup('curve',curveId);%add a new group    
-rotateY=mean(d.aY(d.GROUP.curve));rotateZ=mean(d.aZ(d.GROUP.curve));
+%长斜槽的左侧板
+leftWallW=300;leftWallL=1.2;leftWallH=30;
+leftWall=mfs.denseModel(0.8,@mfs.makeBox,leftWallW,leftWallL,leftWallH,1.2);
+leftWallId=d.addElement(1,leftWall,'wall');
+d.addGroup('leftWall',leftWallId);
+d.moveGroup('leftWall',72,0,0);
+rotateX=72;rotateZ=0;
+d.rotateGroup('leftWall','XZ',-35,rotateX,0,rotateZ);
+d.moveGroup('leftWall',0,0,400);
+
+%长斜槽的右侧板
+rightWallW=300;rightWallL=1.2;rightWallH=30;
+rightWall=mfs.denseModel(0.8,@mfs.makeBox,rightWallW,rightWallL,rightWallH,1.2);
+rightWallId=d.addElement(1,rightWall,'wall');
+d.addGroup('rightWall',rightWallId);
+d.moveGroup('rightWall',72.4,24.8392,0);
+rotateX=72.4;rotateZ=0;
+d.rotateGroup('rightWall','XZ',-35,rotateX,24.8392,rotateZ);
+d.moveGroup('rightWall',0,0,400);
+d.show('aR');
+
+%弧段槽
+curveId=d.addElement(1,curveObj3D,'wall');
+d.addGroup('curve',curveId);
+rotateY=max(d.aY(d.GROUP.curve));rotateZ=0;
 d.rotateGroup('curve','YZ',90,0,rotateY,rotateZ); 
-d.moveGroup('curve',417,0,74);
-%d.show('aR');return;
+d.moveGroup('curve',318.15,-9.5,229.66);
 
-slope1W=150;slope1L=25;slope1H=1.2;
-slope1=mfs.denseModel(0.8,@mfs.makeBox,slope1W,slope1L,slope1H,0.6);
-slope1Id=d.addElement(1,slope1,'boundary');
-d.addGroup('slope1',slope1Id);
-rotateX=max(d.aX(d.GROUP.slope1));rotateZ=max(d.aZ(d.GROUP.slope1));
-d.rotateGroup('slope1','XZ',-5,rotateX,0,rotateZ);
-d.moveGroup('slope1',476.1,0,51.9);
+%最顶部的物料箱子的顶部横板
+topWallW=1.2;topWallL=25;topWallH=50;
+topWall=mfs.denseModel(0.8,@mfs.makeBox,topWallW,topWallL,topWallH,1.2);%make a box struct
+topWallId=d.addElement(1,topWall,'wall');%add a slope wall
+d.addGroup('topWall',topWallId);%add a new group
+rotateX=0;rotateZ=0;
+d.rotateGroup('topWall','XZ',-35,rotateX,0,rotateZ); 
+d.moveGroup('topWall',13.09339,0,441.52693);
 
-leftWallSlopeW=300,leftWallSlopeL=1.2,leftWallSlopeH=30;
-leftWallSlope=mfs.denseModel(0.8,@mfs.makeRectw,300,30,1.2);
-leftWallSlopeId=d.addElement(1,leftWallSlope,'boundary');
-d.addGroup('leftWallSlope',leftWallSlopeId);
-rotateX=mean(d.aX(d.GROUP.leftWallSlope));rotateY=mean(d.aY(d.GROUP.leftWallSlope));
-d.rotateGroup('leftWallSlope','XY',-90,rotateX,rotateY,0);
-d.moveGroup('leftWallSlope',)
+%物料箱子的左侧板
+leftTopWallW=72.4;leftTopWallL=1.2;leftTopWallH=50;
+leftTopWall=mfs.denseModel(0.8,@mfs.makeBox,leftTopWallW,leftTopWallL,leftTopWallH,1.2);
+leftTopWallId=d.addElement(1,leftTopWall,'wall');
+d.addGroup('leftTopWall',leftTopWallId);
+rotateX=0;rotateZ=0;
+d.rotateGroup('leftTopWall','XZ',-35,rotateX,0,rotateZ);
+d.moveGroup('leftTopWall',13.09339,0,441.52693);
+
+%物料箱子的右侧板
+rightWallW=72.4;rightWallL=1.2;rightWallH=50;
+rightWall=mfs.denseModel(0.8,@mfs.makeBox,rightWallW,rightWallL,rightWallH,1.2);
+rightWallId=d.addElement(1,rightWall,'wall');
+d.addGroup('rightWall',rightWallId);
+rotateX=0;rotateZ=0;
+d.rotateGroup('rightWall','XZ',-35,rotateX,0,rotateZ);
+d.moveGroup('rightWall',13.09339,25,441.52693);
+d.show('aR');
